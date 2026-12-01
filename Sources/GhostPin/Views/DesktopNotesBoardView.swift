@@ -769,7 +769,7 @@ private struct DesktopNoteRowView: View {
     @FocusState private var isStatusFocused: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 9) {
+        HStack(spacing: 9) {
             Button(action: onAdvanceStatus) {
                 Image(systemName: item.status == .doing ? "circle.fill" : "circle")
                     .font(.system(size: 11, weight: .medium))
@@ -796,52 +796,54 @@ private struct DesktopNoteRowView: View {
             .disabled(!isInteractive)
             // 27 pt 命中区借用行内边距，布局仍按 15 pt 状态列对齐。
             .padding(-6)
-            .padding(.top, 2)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.title)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.primary)
-                    .strikethrough(isOverdue, color: .red)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+            // 文字区整体居中，优先级和组别与标题第一行对齐。
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(item.title)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.primary)
+                        .strikethrough(isOverdue, color: .red)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                if let description = item.description, !description.isEmpty {
-                    Text(description)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    if let description = item.description, !description.isEmpty {
+                        Text(description)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .trailing, spacing: 2) {
+                    HStack(spacing: 4) {
+                        Text(quadrantLabel)
+                            .font(.system(size: 10, weight: quadrant == .generalNotUrgent ? .regular : .semibold))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .foregroundStyle(quadrantColor)
+
+                        Text(item.group)
+                            .font(.system(size: 10, weight: .semibold))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .frame(maxWidth: Self.groupTextWidth)
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 1)
+                            .background(.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    if let dueAt = item.dueAt {
+                        Text(Self.dueFormatter.string(from: dueAt))
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(isOverdue ? .red : .secondary)
+                            .lineLimit(1)
+                    }
+                }
+                .frame(width: 84, alignment: .trailing)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            VStack(alignment: .trailing, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text(quadrantLabel)
-                        .font(.system(size: 10, weight: quadrant == .generalNotUrgent ? .regular : .semibold))
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .foregroundStyle(quadrantColor)
-
-                    Text(item.group)
-                        .font(.system(size: 10, weight: .semibold))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: Self.groupTextWidth)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 1)
-                        .background(.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
-                        .foregroundStyle(.secondary)
-                }
-
-                if let dueAt = item.dueAt {
-                    Text(Self.dueFormatter.string(from: dueAt))
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(isOverdue ? .red : .secondary)
-                        .lineLimit(1)
-                }
-            }
-            .frame(width: 84, alignment: .trailing)
 
             if isInteractive, let onDragEvent {
                 Image(systemName: "line.3.horizontal")
